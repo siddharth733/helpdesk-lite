@@ -16,9 +16,8 @@ export default function TicketDetails() {
         credentials: "include",
       });
 
-      if (!res.ok) throw new Error("Ticket not found");
 
-      const data = await res.json();
+      const data = res.data.data;
       setTicket(data.ticket || data);
     } catch (error) {
       console.error(error);

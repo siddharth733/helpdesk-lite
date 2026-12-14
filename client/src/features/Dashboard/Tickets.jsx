@@ -21,7 +21,8 @@ export default function Tickets() {
   const fetchTickets = async () => {
     try {
       const res = await api.get('/tickets');
-      const data = await res.data;
+      const data = await res.data.data;
+      console.log(data, 'sdasdas')
       setTickets(data.tickets || data);
     } catch (error) {
       console.error(error);
@@ -40,9 +41,7 @@ export default function Tickets() {
     }
 
     try {
-      const res = await api.delete(`tickets/${id}`);
-
-      if (!res.ok) throw new Error("Delete failed");
+      await api.delete(`tickets/${id}`);
 
       setTickets((prev) => prev.filter((ticket) => ticket._id !== id));
     } catch (error) {
@@ -102,7 +101,7 @@ export default function Tickets() {
             <div key={col.id} className="rounded-xl border bg-white p-4">
               <p className="text-sm text-gray-500">{col.title}</p>
               <h2 className="mt-2 text-2xl font-bold text-gray-900">
-                {tickets.filter((t) => t.status === col.id).length}
+                {tickets?.filter((t) => t.status === col.id).length}
               </h2>
             </div>
           ))}

@@ -6,6 +6,7 @@ import Register from "../features/auth/Register";
 import AuthGuard from "./AuthGuard";
 import Dashboard from "../features/Dashboard/Dashboard";
 import GuestGuard from "./GuestGuard";
+import TicketDetails from "../features/Dashboard/TicketDetail";
 
 export const routes = createBrowserRouter([
     {
@@ -15,6 +16,10 @@ export const routes = createBrowserRouter([
             {
                 index: true,
                 element: <Dashboard />,
+            },
+            {
+                path: '/tickets/:id',
+                element: <TicketDetails />,
             }
         ],
         errorElement: <ErrorPage />,

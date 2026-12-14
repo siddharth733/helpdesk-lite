@@ -2,7 +2,7 @@ import TicketModel from "../models/ticket.model.js";
 
 export const createTicket = async (req, res, next) => {
   try {
-    console.log(req.body, 'req.body')
+    console.log(req.body, "req.body");
     const { title, description, priority, status, assignedTo } = req.body;
 
     const ticket = new TicketModel({
@@ -27,9 +27,18 @@ export const createTicket = async (req, res, next) => {
 
 export const getAllTickets = async (req, res, next) => {
   try {
-    const tickets = await TicketModel.find();
+    let tickets;
+    console.log(req.user, "req.user");
+    if (req.user.role === "employee") {
+      tickets = await TicketModel.find({
+        assignedTo: req.user.id,
+      });
+    } else {
+      tickets = await TicketModel.find();
+    }
+    console.log(tickets, "tickets");
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Tickets retrived successfully",
       data: tickets,
@@ -41,9 +50,9 @@ export const getAllTickets = async (req, res, next) => {
 
 export const getTicketById = async (req, res, next) => {
   try {
-    const tickets = await TicketModel.findById(req.user.id);
+    const tickets = await TicketModel.findById(req.params.id).populate('assignedTo createdBy');
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Ticket retrived successfully",
       data: tickets,
@@ -55,9 +64,9 @@ export const getTicketById = async (req, res, next) => {
 
 export const deleteTicketById = async (req, res, next) => {
   try {
-    const tickets = await TicketModel.findByIdAndDelete(req.user.id);
+    const tickets = await TicketModel.findByIdAndDelete(req.params.id);
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Ticket deleted successfully",
       data: tickets,
@@ -69,26 +78,36 @@ export const deleteTicketById = async (req, res, next) => {
 
 export const updateTicketById = async (req, res, next) => {
   try {
+    const { id } = req.params; // Get the ticket ID from the URL
     const { title, description, priority, status, assignedTo } = req.body;
 
-    const tickets = await TicketModel.findByIdAndUpdate(
-      req.user.id,
+    const updateData = {};
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (priority !== undefined) updateData.priority = priority;
+    if (status !== undefined) updateData.status = status;
+    if (assignedTo !== undefined) updateData.assignedTo = assignedTo;
+
+    const ticket = await TicketModel.findByIdAndUpdate(
+      id,
+      { $set: updateData },
       {
-        title,
-        description,
-        priority,
-        status,
-        assignedTo,
-      },
-      {
-        new: true,
+        returnDocument: "after",
+        runValidators: true,
       },
     );
 
-    res.status(201).json({
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        message: "Ticket not found",
+      });
+    }
+
+    res.status(200).json({
       success: true,
       message: "Ticket updated successfully",
-      data: tickets,
+      data: ticket,
     });
   } catch (err) {
     next(err);

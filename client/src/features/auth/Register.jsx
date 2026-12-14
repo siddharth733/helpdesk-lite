@@ -21,12 +21,11 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    z;
     try {
       const response = await api.post("/auth/register", formData);
       console.log("Registration successful:", response.data);
       successToast(response.data.message);
-      navigate("/");
+      window.location.reload()
     } catch (error) {
       console.error("Error during registration:", error);
       errorToast(error.response?.data?.message || "Registration failed");

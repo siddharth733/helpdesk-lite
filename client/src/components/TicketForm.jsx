@@ -17,7 +17,7 @@ export default function TicketForm({ ticket, onClose, onSave }) {
     try {
       const response = await api.get("/auth/getAll");
       console.log("User fetched successfully:", response.data);
-      successToast(response.data.message);
+      // successToast(response.data.message);
       setUsers(response.data.data);
     } catch (error) {
       console.error("Error fetching user:", error);

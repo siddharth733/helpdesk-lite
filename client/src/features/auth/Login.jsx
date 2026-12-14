@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import api from "../../api/api";
+import { errorToast, successToast } from "../../utils/toast";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -20,9 +22,9 @@ const Login = () => {
     e.preventDefault();
     try {
       const response = await api.post("/auth/login", formData);
-      console.log("Login successful:", response.data);
-      successToast(response.data.message);
-      navigate("/");
+      console.log("Login successful:", response.data.data);
+      successToast(response.data.data.message);
+      window.location.reload()
     } catch (error) {
       console.error("Error during login:", error);
       errorToast(error.response?.data?.message || "Login failed");
