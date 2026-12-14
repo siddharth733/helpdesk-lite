@@ -1,13 +1,14 @@
 import {Router} from 'express';
-import { getMe, login, register } from '../controllers/auth.controller.js';
+import { getAll, getMe, login, register } from '../controllers/auth.controller.js';
 import authMiddleware from '../middlewares/auth.middleware.js';
+import { validate } from '../validations/validate.js';
+import { loginSchema, registerSchema } from '../validations/auth.validation.js';
 
 const router = Router();
 
 router.get('/getMe', authMiddleware, getMe);
-
-router.post('/login', login);
-
-router.post('/register', register);
+router.get('/getAll', authMiddleware, getAll);
+router.post('/login', validate(loginSchema), login);
+router.post('/register', validate(registerSchema), register);
 
 export default router;
